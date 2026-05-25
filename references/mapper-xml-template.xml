@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="{{MAPPER_FULL_CLASS}}">
+
+    <resultMap type="{{DOMAIN_NAME}}" id="{{DOMAIN_NAME}}Result">
+        <id     property="{{PK_FIELD}}"    column="{{PK_COLUMN}}"    />
+{{RESULT_MAP_FIELDS}}
+    </resultMap>
+
+    <sql id="select{{DOMAIN_NAME}}Vo">
+        select {{COLUMN_LIST}} from {{TABLE_NAME}}
+    </sql>
+
+    <select id="select{{DOMAIN_NAME}}List" parameterType="{{QUERY_DTO_NAME}}" resultMap="{{DOMAIN_NAME}}Result">
+        <include refid="select{{DOMAIN_NAME}}Vo"/>
+        <where>
+            del_flag = '0'
+{{WHERE_CLAUSES}}
+        </where>
+{{ORDER_BY}}
+    </select>
+
+    <select id="select{{DOMAIN_NAME}}By{{PK_NAME}}" parameterType="Long" resultMap="{{DOMAIN_NAME}}Result">
+        <include refid="select{{DOMAIN_NAME}}Vo"/>
+        where {{PK_COLUMN}} = #{{{PK_FIELD}}}
+    </select>
+
+    <insert id="insert{{DOMAIN_NAME}}" parameterType="{{DOMAIN_NAME}}" useGeneratedKeys="true" keyProperty="{{PK_FIELD}}">
+        insert into {{TABLE_NAME}}
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+{{INSERT_COLUMNS}}
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+{{INSERT_VALUES}}
+         </trim>
+    </insert>
+
+    <update id="update{{DOMAIN_NAME}}" parameterType="{{DOMAIN_NAME}}">
+        update {{TABLE_NAME}}
+        <trim prefix="SET" suffixOverrides=",">
+{{UPDATE_SETS}}
+        </trim>
+        where {{PK_COLUMN}} = #{{{PK_FIELD}}}
+    </update>
+
+    <delete id="delete{{DOMAIN_NAME}}By{{PK_NAME}}" parameterType="Long">
+        update {{TABLE_NAME}} set del_flag = '1' where {{PK_COLUMN}} = #{{{PK_FIELD}}}
+    </delete>
+
+    <delete id="delete{{DOMAIN_NAME}}By{{PK_NAME}}s" parameterType="String">
+        update {{TABLE_NAME}} set del_flag = '1' where {{PK_COLUMN}} in
+        <foreach item="{{PK_FIELD}}" collection="array" open="(" separator="," close=")">
+            #{{{PK_FIELD}}}
+        </foreach>
+    </delete>
+</mapper>
